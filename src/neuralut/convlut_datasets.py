@@ -228,9 +228,9 @@ def get_kws_datasets(data_dir: str, seed: int = 42) -> Dict[str, Optional[Datase
 
     data = torch.load(cache_pt, map_location="cpu")
     train_y = data["train_y"]
-    # Compute inverse-frequency class weights for imbalanced Speech Commands ("unknown" has ~60% of raw clips)
+    # Compute damped inverse-frequency class weights so "unknown" (~60% of clips) is not under-weighted at low fan-in F*
     counts = torch.bincount(train_y, minlength=12).float().clamp(min=1.0)
-    class_weights = (counts.sum() / (12.0 * counts))
+    class_weights = (counts.sum() / (12.0 * counts)).pow(0.25)
 
     return {
         "train": KWSPrecomputedDataset(data["train_x"], data["train_y"], training=True),

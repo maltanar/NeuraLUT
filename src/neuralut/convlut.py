@@ -198,6 +198,8 @@ class MaskedNeqBase(nn.Module):
 
     def forward_to_fill_luts(self, x_perm: Tensor) -> Tensor:
         """Evaluate all neurons on exhaustive (num_perms, fan_in) input combinations."""
+        ref_w = self.res2_dense.weight if self.prunable else self.res2.weight
+        x_perm = x_perm.to(device=ref_w.device, dtype=ref_w.dtype)
         num_perms = x_perm.shape[0]
         if self.prunable:
             # Ensure imask is synchronized with final mask
@@ -240,10 +242,10 @@ class MaskedNeqBase(nn.Module):
 
     @torch.no_grad()
     def calculate_truth_tables(self) -> None:
-        param = next(self.parameters())
-        device = param.device
-        dtype = param.dtype
-        is_cuda = param.is_cuda
+        ref_w = self.res2_dense.weight if self.prunable else self.res2.weight
+        device = ref_w.device
+        dtype = ref_w.dtype
+        is_cuda = ref_w.is_cuda
         if self.prunable:
             self.prune_to_fanin(self.fan_in)
         neuron_state_space = self.input_quant.get_state_space(is_cuda=is_cuda)
