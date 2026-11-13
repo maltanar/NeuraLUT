@@ -239,8 +239,8 @@ def export_convlut_verilog(
         if pipeline_mode == "full":
             add_reg = True
         else:
-            # Minimal pipelining (2 cycles: input register at layer 0 + output register after GroupSum, or 1 mid-stage for CNN-L/DS-CNN-D)
-            add_reg = (i == 0) or (model.arch_name in ("CNN-L", "DS-CNN-D") and i == num_layers // 2)
+            # Minimal pipelining: 2 cycles (input reg at layer 0 + output reg after GroupSum) for all models except DS-CNN-D (3 cycles)
+            add_reg = (i == 0) or (model.arch_name == "DS-CNN-D" and i == num_layers // 2)
 
         module_contents += layer_connection_verilog(
             prefix,
@@ -296,8 +296,19 @@ def export_convlut_verilog(
     else:
         fpga_part = "xcvu9p-flgb2104-2-i"
 
-    # Target clock period (ns)
-    clk_period_ns = 3.0 if pipeline_mode == "full" else 5.0
+    # Target clock period (ns) matching Tables 3, 4, 5 operating points
+    clk_targets = {
+        "CNN-S": (4.5, 2.9),
+        "CNN-M": (9.5, 5.8),
+        "CNN-L": (15.5, 12.5),
+        "DS-CNN-A": (4.5, 2.0),
+        "DS-CNN-B": (5.5, 2.8),
+        "DS-CNN-C": (3.2, 2.1),
+        "DS-CNN-D": (7.5, 3.8),
+    }
+    min_clk, full_clk = clk_targets.get(model.arch_name, (5.0, 3.0))
+    clk_period_ns = full_clk if pipeline_mode == "full" else min_clk
+    num_cycles = (num_layers + 1) if pipeline_mode == "full" else (3 if model.arch_name == "DS-CNN-D" else 2)
 
     # Write standalone Vivado OOC synthesis + PnR script (Section 4.0.3: PerformanceOptimized, Out-Of-Context)
     xdc_path = os.path.join(output_dir, "ooc_clock.xdc")
@@ -327,13 +338,13 @@ report_utilization -file utilization_impl.rpt
 report_utilization -hierarchical -file utilization_hier_impl.rpt
 report_timing_summary -file timing_impl.rpt
 
-set wns [get_property SLACK [get_timing_paths -max_paths 1 -nworst 1 -setup]]
-set lut_cnt [get_property PRIMITIVE_COUNT [get_cells -hierarchical -filter {{PRIMITIVE_GROUP == LUT || PRIMITIVE_TYPE =~ *.LUT.* || REF_NAME =~ LUT*}}]]
-set ff_cnt [get_property PRIMITIVE_COUNT [get_cells -hierarchical -filter {{PRIMITIVE_GROUP == FLOP_LATCH || REF_NAME =~ FD*}}]]
+set wns "N/A"
+catch {{set wns [get_property SLACK [get_timing_paths -max_paths 1 -nworst 1 -setup]]}}
 
 set fp [open "vivado_summary.txt" w]
 puts $fp "ARCH={model.arch_name}"
 puts $fp "PIPELINE={pipeline_mode}"
+puts $fp "CYCLES={num_cycles}"
 puts $fp "PART=$part_name"
 puts $fp "CLK_PERIOD_NS=$clk_period"
 puts $fp "WNS=$wns"
@@ -346,6 +357,7 @@ exit
     return {
         "arch": model.arch_name,
         "pipeline_mode": pipeline_mode,
+        "num_cycles": num_cycles,
         "fpga_part": fpga_part,
         "clk_period_ns": clk_period_ns,
         "output_dir": output_dir,
@@ -358,6 +370,7 @@ def main() -> None:
     parser.add_argument("--arch", type=str, required=True, choices=list(CONVLUT_CONFIGS.keys()))
     parser.add_argument("--checkpoint", type=str, required=True)
     parser.add_argument("--output-dir", type=str, required=True)
+    parser.add_argument("--data-dir", type=str, default="/cluster/work/yamanu/project-odin-sparse/convlut-data")
     parser.add_argument("--pipeline-mode", type=str, default="both", choices=["minimal", "full", "both"])
     parser.add_argument("--width-n", type=int, default=16)
     args = parser.parse_args()
@@ -369,11 +382,51 @@ def main() -> None:
     model.eval()
     model.generate_truth_tables(verbose=True)
 
+    summary_path = os.path.join(args.output_dir, "summary.json")
+    if not os.path.exists(summary_path) and os.path.exists(args.data_dir):
+        from torch.utils.data import DataLoader
+        from neuralut.convlut_datasets import get_cifar10_datasets, get_kws_datasets, get_vww_datasets
+
+        ds_name = model.cfg["dataset"]
+        if ds_name == "cifar10":
+            ds_dict = get_cifar10_datasets(args.data_dir)
+        elif ds_name == "kws":
+            ds_dict = get_kws_datasets(args.data_dir)
+        else:
+            ds_dict = get_vww_datasets(args.data_dir)
+        test_loader = DataLoader(ds_dict["test"], batch_size=256, shuffle=False, num_workers=2)
+
+        def _eval_acc(m: ConvLUTModel) -> float:
+            correct, total = 0, 0
+            with torch.no_grad():
+                for data, target in test_loader:
+                    data, target = data.to(device), target.to(device)
+                    preds = m(data).argmax(dim=-1)
+                    correct += preds.eq(target).sum().item()
+                    total += target.size(0)
+            return 100.0 * float(correct) / max(1, total)
+
+        model.neq_inference()
+        neq_test_acc = _eval_acc(model)
+        model.lut_inference()
+        lut_test_acc = _eval_acc(model)
+        summary = {
+            "arch": args.arch,
+            "best_val_acc": round(float(ckpt.get("val_acc", 0.0)), 2),
+            "neq_test_acc": round(neq_test_acc, 2),
+            "lut_test_acc": round(lut_test_acc, 2),
+            "paper_target_acc": model.cfg["target_acc"],
+            "theoretical_6luts": model.theoretical_6lut_count(),
+        }
+        with open(summary_path, "w") as f:
+            json.dump(summary, f, indent=2)
+        print(f"Saved L-LUT verification summary to {summary_path}: {json.dumps(summary)}")
+
     modes = ["minimal", "full"] if args.pipeline_mode == "both" else [args.pipeline_mode]
     for mode in modes:
         sub_dir = os.path.join(args.output_dir, f"verilog_{mode}")
         info = export_convlut_verilog(model, sub_dir, top_name=f"convlut_{args.arch.lower().replace('-', '_')}", pipeline_mode=mode)
-        print(f"Exported {args.arch} ({mode}) Verilog & Vivado OOC script to: {info['output_dir']}")
+        print(f"Exported {args.arch} ({mode}, {info['num_cycles']} cycles) Verilog & Vivado OOC script to: {info['output_dir']}")
 
 
 if __name__ == "__main__":

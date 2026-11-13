@@ -1,9 +1,9 @@
 #!/bin/bash
 #SBATCH --job-name=convlut-vivado
-#SBATCH --partition=CPUQ
+#SBATCH --partition=CPUQ,GPUQ
 #SBATCH --account=share-ie-idi
-#SBATCH --cpus-per-task=16
-#SBATCH --mem=128G
+#SBATCH --cpus-per-task=8
+#SBATCH --mem=64G
 #SBATCH --time=0-12:00:00
 #SBATCH --output=/cluster/work/%u/project-odin-sparse/convlut-results/slurm-%x-%j.out
 #SBATCH --error=/cluster/work/%u/project-odin-sparse/convlut-results/slurm-%x-%j.err

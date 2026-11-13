@@ -240,7 +240,10 @@ class MaskedNeqBase(nn.Module):
 
     @torch.no_grad()
     def calculate_truth_tables(self) -> None:
-        is_cuda = next(self.parameters()).is_cuda
+        param = next(self.parameters())
+        device = param.device
+        dtype = param.dtype
+        is_cuda = param.is_cuda
         if self.prunable:
             self.prune_to_fanin(self.fan_in)
         neuron_state_space = self.input_quant.get_state_space(is_cuda=is_cuda)
@@ -249,8 +252,8 @@ class MaskedNeqBase(nn.Module):
         connected_state_space = [neuron_state_space for _ in range(self.fan_in)]
         bin_connected_state_space = [bin_space for _ in range(self.fan_in)]
 
-        input_perm_matrix = generate_permutation_matrix(connected_state_space, is_cuda)
-        bin_input_perm_matrix = generate_permutation_matrix(bin_connected_state_space, is_cuda)
+        input_perm_matrix = generate_permutation_matrix(connected_state_space, is_cuda).to(device=device, dtype=dtype)
+        bin_input_perm_matrix = generate_permutation_matrix(bin_connected_state_space, is_cuda).to(device=device)
 
         is_bin_output = self.output_quant.is_bin_output
         raw_out = self.forward_to_fill_luts(input_perm_matrix)
