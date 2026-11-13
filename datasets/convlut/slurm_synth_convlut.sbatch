@@ -32,13 +32,18 @@ REPO_ROOT="/cluster/work/$USER/project-odin-sparse"
 export PYTHONPATH="${REPO_ROOT}/NeuraLUT/src:${PYTHONPATH:-}"
 export PYTHONUNBUFFERED=1
 
-echo "=== Exporting Verilog for $ARCH from $CKPT_PATH ==="
-python -u "${REPO_ROOT}/NeuraLUT/datasets/convlut/export_and_synth_convlut.py" \
-    --arch "$ARCH" \
-    --checkpoint "$CKPT_PATH" \
-    --output-dir "$RUN_DIR" \
-    --pipeline-mode both
+if [ ! -f "${RUN_DIR}/verilog_minimal/run_vivado_ooc.tcl" ] || [ ! -f "${RUN_DIR}/verilog_full/run_vivado_ooc.tcl" ]; then
+    echo "=== Exporting Verilog for $ARCH from $CKPT_PATH ==="
+    python -u "${REPO_ROOT}/NeuraLUT/datasets/convlut/export_and_synth_convlut.py" \
+        --arch "$ARCH" \
+        --checkpoint "$CKPT_PATH" \
+        --output-dir "$RUN_DIR" \
+        --pipeline-mode both
+else
+    echo "=== Verilog already exported for $ARCH in $RUN_DIR ==="
+fi
 
+export XILINXD_LICENSE_FILE="27000@xilinx.lisens.ntnu.no"
 VIVADO_SETTINGS="/cluster/projects/itea_lille-ie-idi/opt/Xilinx-2024/Vivado/2024.2/settings64.sh"
 if [ -f "$VIVADO_SETTINGS" ]; then
     set +u
