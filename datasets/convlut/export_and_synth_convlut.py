@@ -25,23 +25,40 @@ from neuralut.verilog import (
 )
 
 
-def _gen_neuron_rom_verilog(layer: MaskedNeqBase, neuron_idx: int, module_name: str, is_cuda: bool = False) -> str:
-    indices, input_perm_matrix, _, bin_output_states = layer.neuron_truth_tables[neuron_idx]
+def _build_layer_rom_helpers(layer: MaskedNeqBase, is_cuda: bool = False):
+    """Precomputes binary string tables once per layer to avoid millions of redundant Brevitas calls."""
     _, input_bitwidth = layer.input_quant.get_scale_factor_bits(is_cuda)
     _, output_bitwidth = layer.output_quant.get_scale_factor_bits(is_cuda)
     input_bitwidth, output_bitwidth = int(input_bitwidth), int(output_bitwidth)
-    cat_input_bitwidth = len(indices) * input_bitwidth
 
-    lut_lines = []
-    num_entries = input_perm_matrix.shape[0]
-    for i in range(num_entries):
-        entry_str = "".join(
-            layer.input_quant.get_bin_str_from_int(input_perm_matrix[i, idx], is_cuda=is_cuda)
-            for idx in range(len(indices))
-        )
-        res_str = layer.output_quant.get_bin_str_from_int(bin_output_states[i], is_cuda=is_cuda)
-        lut_lines.append(f"\t\t\t{cat_input_bitwidth}'b{entry_str}: M1r = {output_bitwidth}'b{res_str};")
+    in_space = layer.input_quant.get_bin_state_space(is_cuda).cpu().tolist()
+    out_space = layer.output_quant.get_bin_state_space(is_cuda).cpu().tolist()
+    in_bin_map = {int(round(v)): layer.input_quant.get_bin_str_from_int(int(round(v)), is_cuda=is_cuda) for v in in_space}
+    out_bin_map = {int(round(v)): layer.output_quant.get_bin_str_from_int(int(round(v)), is_cuda=is_cuda) for v in out_space}
 
+    _, input_perm_matrix, _, _ = layer.neuron_truth_tables[0]
+    perm_list = input_perm_matrix.cpu().tolist()
+    cat_input_bitwidth = layer.fan_in * input_bitwidth
+    entry_prefixes = [
+        f"\t\t\t{cat_input_bitwidth}'b" + "".join(in_bin_map[int(round(v))] for v in row) + f": M1r = {output_bitwidth}'b"
+        for row in perm_list
+    ]
+    return input_bitwidth, output_bitwidth, cat_input_bitwidth, in_bin_map, out_bin_map, entry_prefixes
+
+
+def _gen_neuron_rom_verilog_fast(
+    module_name: str,
+    cat_input_bitwidth: int,
+    output_bitwidth: int,
+    entry_prefixes: List[str],
+    out_bin_map: dict,
+    bin_output_states: torch.Tensor,
+) -> str:
+    out_list = bin_output_states.cpu().tolist()
+    lut_lines = [
+        f"{prefix}{out_bin_map[int(round(val))]};"
+        for prefix, val in zip(entry_prefixes, out_list)
+    ]
     return generate_lut_verilog(
         module_name,
         cat_input_bitwidth,
@@ -58,13 +75,15 @@ def _gen_conv_layer_verilog(
     in_w: int,
     is_cuda: bool = False,
 ) -> Tuple[int, int, int, int]:
-    """Generates fully-unrolled Verilog for a SparseConv2dNeq layer.
-    Each of the `out_channels` unique L-LUT ROM modules is generated once (`{module_prefix}_N{c}.v`)
-    and instantiated `out_h * out_w` times across all sliding spatial windows.
-    """
-    _, input_bitwidth = layer.input_quant.get_scale_factor_bits(is_cuda)
-    _, output_bitwidth = layer.output_quant.get_scale_factor_bits(is_cuda)
-    input_bitwidth, output_bitwidth = int(input_bitwidth), int(output_bitwidth)
+    """Generates fully-unrolled Verilog for a SparseConv2dNeq layer in a single `{module_prefix}.v` file."""
+    (
+        input_bitwidth,
+        output_bitwidth,
+        cat_input_bitwidth,
+        in_bin_map,
+        out_bin_map,
+        entry_prefixes,
+    ) = _build_layer_rom_helpers(layer, is_cuda=is_cuda)
 
     in_c = layer.in_channels
     out_c = layer.out_channels
@@ -77,20 +96,25 @@ def _gen_conv_layer_verilog(
     total_input_bits = in_c * in_h * in_w * input_bitwidth
     total_output_bits = out_c * out_h * out_w * output_bitwidth
 
-    # 1. Write the `out_c` unique neuron LUT ROM modules
+    rom_blocks = []
     for c_out in range(out_c):
         rom_name = f"{module_prefix}_N{c_out}"
-        rom_v = _gen_neuron_rom_verilog(layer, c_out, rom_name, is_cuda=is_cuda)
-        with open(os.path.join(directory, f"{rom_name}.v"), "w") as f:
-            f.write(rom_v)
+        _, _, _, bin_output_states = layer.neuron_truth_tables[c_out]
+        rom_blocks.append(
+            _gen_neuron_rom_verilog_fast(
+                rom_name,
+                cat_input_bitwidth,
+                output_bitwidth,
+                entry_prefixes,
+                out_bin_map,
+                bin_output_states,
+            )
+        )
 
-    # Zero-value binary string for padded out-of-bounds pixels
-    zero_bin_val = layer.input_quant.get_bin_state_space(is_cuda)[0]
-    zero_bin_str = f"{input_bitwidth}'b" + layer.input_quant.get_bin_str_from_int(zero_bin_val, is_cuda=is_cuda)
+    zero_bin_val = int(round(layer.input_quant.get_bin_state_space(is_cuda)[0].item()))
+    zero_bin_str = f"{input_bitwidth}'b" + in_bin_map[zero_bin_val]
 
-    # 2. Instantiate each channel ROM across all (oh, ow) sliding windows
-    # Flattening convention matches PyTorch (C, H, W) -> index = (c * H + h) * W + w
-    lines = [
+    lines = rom_blocks + [
         f"module {module_prefix} (input [{total_input_bits-1}:0] M0, output [{total_output_bits-1}:0] M1);\n"
     ]
     fanin_bits = layer.fan_in * input_bitwidth
@@ -106,7 +130,6 @@ def _gen_conv_layer_verilog(
 
                 wire_parts = []
                 for patch_idx in indices:
-                    # F.unfold patch index -> (c_in, kh_idx, kw_idx)
                     c_in = patch_idx // (kh * kw)
                     rem = patch_idx % (kh * kw)
                     kh_idx = rem // kw
@@ -139,34 +162,48 @@ def _gen_fc_layer_verilog(
     directory: str,
     is_cuda: bool = False,
 ) -> Tuple[int, int]:
-    _, input_bitwidth = layer.input_quant.get_scale_factor_bits(is_cuda)
-    _, output_bitwidth = layer.output_quant.get_scale_factor_bits(is_cuda)
-    input_bitwidth, output_bitwidth = int(input_bitwidth), int(output_bitwidth)
+    (
+        input_bitwidth,
+        output_bitwidth,
+        cat_input_bitwidth,
+        _,
+        out_bin_map,
+        entry_prefixes,
+    ) = _build_layer_rom_helpers(layer, is_cuda=is_cuda)
     total_input_bits = layer.in_features * input_bitwidth
     total_output_bits = layer.out_features * output_bitwidth
 
-    lines = [
+    rom_blocks = []
+    inst_lines = [
         f"module {module_prefix} (input [{total_input_bits-1}:0] M0, output [{total_output_bits-1}:0] M1);\n"
     ]
     output_offset = 0
     for index in range(layer.out_features):
         module_name = f"{module_prefix}_N{index}"
-        indices = layer.neuron_truth_tables[index][0].cpu().tolist()
-        neuron_verilog = _gen_neuron_rom_verilog(layer, index, module_name, is_cuda=is_cuda)
-        with open(os.path.join(directory, f"{module_name}.v"), "w") as f:
-            f.write(neuron_verilog)
+        indices_t, _, _, bin_output_states = layer.neuron_truth_tables[index]
+        indices = indices_t.cpu().tolist()
+        rom_blocks.append(
+            _gen_neuron_rom_verilog_fast(
+                module_name,
+                cat_input_bitwidth,
+                output_bitwidth,
+                entry_prefixes,
+                out_bin_map,
+                bin_output_states,
+            )
+        )
 
         conn_str = generate_neuron_connection_verilog(indices, input_bitwidth)
         wire_name = f"{module_name}_wire"
-        lines.append(f"wire [{len(indices)*input_bitwidth-1}:0] {wire_name} = {{{conn_str}}};")
-        lines.append(
+        inst_lines.append(f"wire [{len(indices)*input_bitwidth-1}:0] {wire_name} = {{{conn_str}}};")
+        inst_lines.append(
             f"{module_name} {module_name}_inst (.M0({wire_name}), .M1(M1[{output_offset+output_bitwidth-1}:{output_offset}]));\n"
         )
         output_offset += output_bitwidth
 
-    lines.append("endmodule\n")
+    inst_lines.append("endmodule\n")
     with open(os.path.join(directory, f"{module_prefix}.v"), "w") as f:
-        f.write("\n".join(lines))
+        f.write("\n".join(rom_blocks + inst_lines))
     return total_input_bits, total_output_bits
 
 
@@ -410,12 +447,21 @@ def main() -> None:
         neq_test_acc = _eval_acc(model)
         model.lut_inference()
         lut_test_acc = _eval_acc(model)
+        paper_accs = {
+            "CNN-S": 70.78,
+            "CNN-M": 75.86,
+            "CNN-L": 80.08,
+            "DS-CNN-A": 88.99,
+            "DS-CNN-B": 91.53,
+            "DS-CNN-C": 76.70,
+            "DS-CNN-D": 80.01,
+        }
         summary = {
             "arch": args.arch,
             "best_val_acc": round(float(ckpt.get("val_acc", 0.0)), 2),
             "neq_test_acc": round(neq_test_acc, 2),
             "lut_test_acc": round(lut_test_acc, 2),
-            "paper_target_acc": model.cfg["target_acc"],
+            "paper_target_acc": paper_accs.get(args.arch, 0.0),
             "theoretical_6luts": model.theoretical_6lut_count(),
         }
         with open(summary_path, "w") as f:
