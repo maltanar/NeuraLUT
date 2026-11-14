@@ -12,6 +12,7 @@ set -eo pipefail
 
 ARCH="${1:-CNN-S}"
 CKPT_PATH="${2:?Checkpoint path required}"
+TARGET_MODE="${3:-both}"
 RUN_DIR="$(dirname "$CKPT_PATH")"
 
 STATUS_DIR="/cluster/work/$USER/job_status"
@@ -50,9 +51,15 @@ if [ -f "$VIVADO_SETTINGS" ]; then
     source "$VIVADO_SETTINGS"
 fi
 
-for MODE in minimal full; do
+if [ "$TARGET_MODE" = "both" ]; then
+    MODES="minimal full"
+else
+    MODES="$TARGET_MODE"
+fi
+
+for MODE in $MODES; do
     V_DIR="${RUN_DIR}/verilog_${MODE}"
-    if [ -d "$V_DIR" ]; then
+    if [ -d "$V_DIR" ] && [ ! -f "$V_DIR/vivado_${MODE}.log" ]; then
         echo "=== Running Vivado OOC Synthesis & Place-and-Route for $ARCH ($MODE) ==="
         cd "$V_DIR"
         vivado -mode batch -source run_vivado_ooc.tcl -nojournal -log "vivado_${MODE}.log"
