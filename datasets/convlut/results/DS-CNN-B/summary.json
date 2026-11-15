@@ -1,0 +1,8 @@
+{
+  "arch": "DS-CNN-B",
+  "best_val_acc": 91.18,
+  "neq_test_acc": 90.45,
+  "lut_test_acc": 90.48,
+  "paper_target_acc": 91.53,
+  "theoretical_6luts": 450560
+}

@@ -1,0 +1,336 @@
+Copyright 1986-2022 Xilinx, Inc. All Rights Reserved. Copyright 2022-2024 Advanced Micro Devices, Inc. All Rights Reserved.
+--------------------------------------------------------------------------------------------------------------------------------------------------
+| Tool Version      : Vivado v.2024.2 (lin64) Build 5239630 Fri Nov 08 22:34:34 MST 2024
+| Date              : Sat Nov 14 08:29:15 2026
+| Host              : idun-04-36 running 64-bit unknown
+| Command           : report_timing_summary -file timing_synth.rpt
+| Design            : convlut_ds_cnn_b
+| Device            : xcvu9p-flgb2104
+| Speed File        : -2  PRODUCTION 1.28 03-30-2022
+| Design State      : Synthesized
+| Temperature Grade : I
+--------------------------------------------------------------------------------------------------------------------------------------------------
+
+Timing Summary Report
+
+------------------------------------------------------------------------------------------------
+| Timer Settings
+| --------------
+------------------------------------------------------------------------------------------------
+
+  Enable Multi Corner Analysis               :  Yes
+  Enable Pessimism Removal                   :  Yes
+  Pessimism Removal Resolution               :  Nearest Common Node
+  Enable Input Delay Default Clock           :  No
+  Enable Preset / Clear Arcs                 :  No
+  Disable Flight Delays                      :  No
+  Ignore I/O Paths                           :  No
+  Timing Early Launch at Borrowing Latches   :  No
+  Borrow Time for Max Delay Exceptions       :  Yes
+  Merge Timing Exceptions                    :  Yes
+  Inter-SLR Compensation                     :  Conservative
+
+  Corner  Analyze    Analyze    
+  Name    Max Paths  Min Paths  
+  ------  ---------  ---------  
+  Slow    Yes        Yes        
+  Fast    Yes        Yes        
+
+
+------------------------------------------------------------------------------------------------
+| Report Methodology
+| ------------------
+------------------------------------------------------------------------------------------------
+
+No report available as report_methodology has not been run prior. Run report_methodology on the current design for the summary of methodology violations.
+
+
+
+check_timing report
+
+Table of Contents
+-----------------
+1. checking no_clock (0)
+2. checking constant_clock (0)
+3. checking pulse_width_clock (0)
+4. checking unconstrained_internal_endpoints (0)
+5. checking no_input_delay (1961)
+6. checking no_output_delay (144)
+7. checking multiple_clock (0)
+8. checking generated_clocks (0)
+9. checking loops (0)
+10. checking partial_input_delay (0)
+11. checking partial_output_delay (0)
+12. checking latch_loops (0)
+
+1. checking no_clock (0)
+------------------------
+ There are 0 register/latch pins with no clock.
+
+
+2. checking constant_clock (0)
+------------------------------
+ There are 0 register/latch pins with constant_clock.
+
+
+3. checking pulse_width_clock (0)
+---------------------------------
+ There are 0 register/latch pins which need pulse_width check
+
+
+4. checking unconstrained_internal_endpoints (0)
+------------------------------------------------
+ There are 0 pins that are not constrained for maximum delay.
+
+ There are 0 pins that are not constrained for maximum delay due to constant clock.
+
+
+5. checking no_input_delay (1961)
+---------------------------------
+ There are 1961 input ports with no input delay specified. (HIGH)
+
+ There are 0 input ports with no input delay but user has a false path constraint.
+
+
+6. checking no_output_delay (144)
+---------------------------------
+ There are 144 ports with no output delay specified. (HIGH)
+
+ There are 0 ports with no output delay but user has a false path constraint
+
+ There are 0 ports with no output delay but with a timing clock defined on it or propagating through it
+
+
+7. checking multiple_clock (0)
+------------------------------
+ There are 0 register/latch pins with multiple clocks.
+
+
+8. checking generated_clocks (0)
+--------------------------------
+ There are 0 generated clocks that are not connected to a clock source.
+
+
+9. checking loops (0)
+---------------------
+ There are 0 combinational loops in the design.
+
+
+10. checking partial_input_delay (0)
+------------------------------------
+ There are 0 input ports with partial input delay specified.
+
+
+11. checking partial_output_delay (0)
+-------------------------------------
+ There are 0 ports with partial output delay specified.
+
+
+12. checking latch_loops (0)
+----------------------------
+ There are 0 combinational latch loops in the design through latch input
+
+
+
+------------------------------------------------------------------------------------------------
+| Design Timing Summary
+| ---------------------
+------------------------------------------------------------------------------------------------
+
+    WNS(ns)      TNS(ns)  TNS Failing Endpoints  TNS Total Endpoints      WHS(ns)      THS(ns)  THS Failing Endpoints  THS Total Endpoints     WPWS(ns)     TPWS(ns)  TPWS Failing Endpoints  TPWS Total Endpoints  
+    -------      -------  ---------------------  -------------------      -------      -------  ---------------------  -------------------     --------     --------  ----------------------  --------------------  
+     -0.268       -6.075                     51                64475        0.077        0.000                      0                64475        1.125        0.000                       0                 66570  
+
+
+Timing constraints are not met.
+
+
+------------------------------------------------------------------------------------------------
+| Clock Summary
+| -------------
+------------------------------------------------------------------------------------------------
+
+Clock  Waveform(ns)         Period(ns)      Frequency(MHz)
+-----  ------------         ----------      --------------
+clk    {0.000 1.400}        2.800           357.143         
+
+
+------------------------------------------------------------------------------------------------
+| Intra Clock Table
+| -----------------
+------------------------------------------------------------------------------------------------
+
+Clock             WNS(ns)      TNS(ns)  TNS Failing Endpoints  TNS Total Endpoints      WHS(ns)      THS(ns)  THS Failing Endpoints  THS Total Endpoints     WPWS(ns)     TPWS(ns)  TPWS Failing Endpoints  TPWS Total Endpoints  
+-----             -------      -------  ---------------------  -------------------      -------      -------  ---------------------  -------------------     --------     --------  ----------------------  --------------------  
+clk                -0.268       -6.075                     51                64475        0.077        0.000                      0                64475        1.125        0.000                       0                 66570  
+
+
+------------------------------------------------------------------------------------------------
+| Inter Clock Table
+| -----------------
+------------------------------------------------------------------------------------------------
+
+From Clock    To Clock          WNS(ns)      TNS(ns)  TNS Failing Endpoints  TNS Total Endpoints      WHS(ns)      THS(ns)  THS Failing Endpoints  THS Total Endpoints  
+----------    --------          -------      -------  ---------------------  -------------------      -------      -------  ---------------------  -------------------  
+
+
+------------------------------------------------------------------------------------------------
+| Other Path Groups Table
+| -----------------------
+------------------------------------------------------------------------------------------------
+
+Path Group    From Clock    To Clock          WNS(ns)      TNS(ns)  TNS Failing Endpoints  TNS Total Endpoints      WHS(ns)      THS(ns)  THS Failing Endpoints  THS Total Endpoints  
+----------    ----------    --------          -------      -------  ---------------------  -------------------      -------      -------  ---------------------  -------------------  
+
+
+------------------------------------------------------------------------------------------------
+| Timing Details
+| --------------
+------------------------------------------------------------------------------------------------
+
+
+---------------------------------------------------------------------------------------------------
+From Clock:  clk
+  To Clock:  clk
+
+Setup :           51  Failing Endpoints,  Worst Slack       -0.268ns,  Total Violation       -6.075ns
+Hold  :            0  Failing Endpoints,  Worst Slack        0.077ns,  Total Violation        0.000ns
+PW    :            0  Failing Endpoints,  Worst Slack        1.125ns,  Total Violation        0.000ns
+---------------------------------------------------------------------------------------------------
+
+
+Max Delay Paths
+--------------------------------------------------------------------------------------
+Slack (VIOLATED) :        -0.268ns  (required time - arrival time)
+  Source:                 layer9_groupsum_reg/data_out_reg[10367]/C
+                            (rising edge-triggered cell FDRE clocked by clk  {rise@0.000ns fall@1.400ns period=2.800ns})
+  Destination:            out_reg/data_out_reg[131]/D
+                            (rising edge-triggered cell FDRE clocked by clk  {rise@0.000ns fall@1.400ns period=2.800ns})
+  Path Group:             clk
+  Path Type:              Setup (Max at Slow Process Corner)
+  Requirement:            2.800ns  (clk rise@2.800ns - clk rise@0.000ns)
+  Data Path Delay:        3.051ns  (logic 1.093ns (35.824%)  route 1.958ns (64.176%))
+  Logic Levels:           11  (CARRY8=1 LUT3=3 LUT5=4 LUT6=3)
+  Clock Path Skew:        -0.007ns (DCD - SCD + CPR)
+    Destination Clock Delay (DCD):    0.021ns = ( 2.821 - 2.800 ) 
+    Source Clock Delay      (SCD):    0.028ns
+    Clock Pessimism Removal (CPR):    0.000ns
+  Clock Uncertainty:      0.035ns  ((TSJ^2 + TIJ^2)^1/2 + DJ) / 2 + PE
+    Total System Jitter     (TSJ):    0.071ns
+    Total Input Jitter      (TIJ):    0.000ns
+    Discrete Jitter          (DJ):    0.000ns
+    Phase Error              (PE):    0.000ns
+
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+                         (clock clk rise edge)        0.000     0.000 r  
+                                                      0.000     0.000 r  clk (IN)
+                         net (fo=66569, unset)        0.028     0.028    layer9_groupsum_reg/clk
+                         FDRE                                         r  layer9_groupsum_reg/data_out_reg[10367]/C
+  -------------------------------------------------------------------    -------------------
+                         FDRE (Prop_FDRE_C_Q)         0.077     0.105 r  layer9_groupsum_reg/data_out_reg[10367]/Q
+                         net (fo=6, unplaced)         0.140     0.245    layer9_groupsum_reg/M9w[10367]
+                         LUT6 (Prop_LUT6_I0_O)        0.150     0.395 r  layer9_groupsum_reg/data_out[131]_i_458/O
+                         net (fo=2, unplaced)         0.197     0.592    layer9_groupsum_reg/data_out[131]_i_458_n_0
+                         LUT6 (Prop_LUT6_I0_O)        0.038     0.630 r  layer9_groupsum_reg/data_out[131]_i_255/O
+                         net (fo=2, unplaced)         0.155     0.785    layer9_groupsum_reg/data_out[131]_i_255_n_0
+                         LUT3 (Prop_LUT3_I0_O)        0.090     0.875 r  layer9_groupsum_reg/data_out[131]_i_228/O
+                         net (fo=4, unplaced)         0.210     1.085    layer9_groupsum_reg/data_out[131]_i_228_n_0
+                         LUT5 (Prop_LUT5_I4_O)        0.038     1.123 r  layer9_groupsum_reg/data_out[127]_i_362/O
+                         net (fo=2, unplaced)         0.156     1.279    layer9_groupsum_reg/data_out[127]_i_362_n_0
+                         LUT6 (Prop_LUT6_I0_O)        0.100     1.379 r  layer9_groupsum_reg/data_out[127]_i_175/O
+                         net (fo=2, unplaced)         0.156     1.535    layer9_groupsum_reg/data_out[127]_i_175_n_0
+                         LUT5 (Prop_LUT5_I0_O)        0.100     1.635 r  layer9_groupsum_reg/data_out[127]_i_65/O
+                         net (fo=3, unplaced)         0.161     1.796    layer9_groupsum_reg/data_out[127]_i_65_n_0
+                         LUT3 (Prop_LUT3_I0_O)        0.090     1.886 r  layer9_groupsum_reg/data_out[131]_i_149/O
+                         net (fo=2, unplaced)         0.197     2.083    layer9_groupsum_reg/data_out[131]_i_149_n_0
+                         LUT5 (Prop_LUT5_I4_O)        0.038     2.121 r  layer9_groupsum_reg/data_out[131]_i_55/O
+                         net (fo=2, unplaced)         0.156     2.277    layer9_groupsum_reg/data_out[131]_i_55_n_0
+                         LUT5 (Prop_LUT5_I1_O)        0.100     2.377 f  layer9_groupsum_reg/data_out[131]_i_17/O
+                         net (fo=3, unplaced)         0.161     2.538    layer9_groupsum_reg/data_out[131]_i_17_n_0
+                         LUT3 (Prop_LUT3_I0_O)        0.090     2.628 r  layer9_groupsum_reg/data_out[131]_i_4/O
+                         net (fo=1, unplaced)         0.244     2.872    layer9_groupsum_reg/data_out[131]_i_4_n_0
+                         CARRY8 (Prop_CARRY8_DI[0]_CO[3])
+                                                      0.182     3.054 r  layer9_groupsum_reg/data_out_reg[131]_i_1/CO[3]
+                         net (fo=1, unplaced)         0.025     3.079    out_reg/M1[131]
+                         FDRE                                         r  out_reg/data_out_reg[131]/D
+  -------------------------------------------------------------------    -------------------
+
+                         (clock clk rise edge)        2.800     2.800 r  
+                                                      0.000     2.800 r  clk (IN)
+                         net (fo=66569, unset)        0.021     2.821    out_reg/clk
+                         FDRE                                         r  out_reg/data_out_reg[131]/C
+                         clock pessimism              0.000     2.821    
+                         clock uncertainty           -0.035     2.786    
+                         FDRE (Setup_FDRE_C_D)        0.025     2.811    out_reg/data_out_reg[131]
+  -------------------------------------------------------------------
+                         required time                          2.811    
+                         arrival time                          -3.079    
+  -------------------------------------------------------------------
+                         slack                                 -0.268    
+
+
+
+
+
+Min Delay Paths
+--------------------------------------------------------------------------------------
+Slack (MET) :             0.077ns  (arrival time - required time)
+  Source:                 layer1_reg/data_out_reg[10089]/C
+                            (rising edge-triggered cell FDRE clocked by clk  {rise@0.000ns fall@1.400ns period=2.800ns})
+  Destination:            layer2_reg/data_out_reg[10080]/D
+                            (rising edge-triggered cell FDRE clocked by clk  {rise@0.000ns fall@1.400ns period=2.800ns})
+  Path Group:             clk
+  Path Type:              Hold (Min at Fast Process Corner)
+  Requirement:            0.000ns  (clk rise@0.000ns - clk rise@0.000ns)
+  Data Path Delay:        0.129ns  (logic 0.061ns (47.287%)  route 0.068ns (52.713%))
+  Logic Levels:           1  (LUT5=1)
+  Clock Path Skew:        0.006ns (DCD - SCD - CPR)
+    Destination Clock Delay (DCD):    0.018ns
+    Source Clock Delay      (SCD):    0.012ns
+    Clock Pessimism Removal (CPR):    -0.000ns
+
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+                         (clock clk rise edge)        0.000     0.000 r  
+                                                      0.000     0.000 r  clk (IN)
+                         net (fo=66569, unset)        0.012     0.012    layer1_reg/clk
+                         FDRE                                         r  layer1_reg/data_out_reg[10089]/C
+  -------------------------------------------------------------------    -------------------
+                         FDRE (Prop_FDRE_C_Q)         0.038     0.050 f  layer1_reg/data_out_reg[10089]/Q
+                         net (fo=2, unplaced)         0.052     0.102    layer1_inst/M1w[6774]
+                         LUT5 (Prop_LUT5_I3_O)        0.023     0.125 r  layer1_inst/g0_b0__875/O
+                         net (fo=1, unplaced)         0.016     0.141    layer2_reg/M2[8615]
+                         FDRE                                         r  layer2_reg/data_out_reg[10080]/D
+  -------------------------------------------------------------------    -------------------
+
+                         (clock clk rise edge)        0.000     0.000 r  
+                                                      0.000     0.000 r  clk (IN)
+                         net (fo=66569, unset)        0.018     0.018    layer2_reg/clk
+                         FDRE                                         r  layer2_reg/data_out_reg[10080]/C
+                         clock pessimism              0.000     0.018    
+                         FDRE (Hold_FDRE_C_D)         0.046     0.064    layer2_reg/data_out_reg[10080]
+  -------------------------------------------------------------------
+                         required time                         -0.064    
+                         arrival time                           0.141    
+  -------------------------------------------------------------------
+                         slack                                  0.077    
+
+
+
+
+
+Pulse Width Checks
+--------------------------------------------------------------------------------------
+Clock Name:         clk
+Waveform(ns):       { 0.000 1.400 }
+Period(ns):         2.800
+Sources:            { clk }
+
+Check Type        Corner  Lib Pin  Reference Pin  Required(ns)  Actual(ns)  Slack(ns)  Location  Pin
+Min Period        n/a     FDRE/C   n/a            0.550         2.800       2.250                layer0_reg/data_out_reg[0]/C
+Low Pulse Width   Slow    FDRE/C   n/a            0.275         1.400       1.125                layer0_reg/data_out_reg[0]/C
+High Pulse Width  Slow    FDRE/C   n/a            0.275         1.400       1.125                layer0_reg/data_out_reg[0]/C
+
+
+

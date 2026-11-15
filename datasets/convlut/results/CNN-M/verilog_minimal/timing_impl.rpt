@@ -1,0 +1,527 @@
+Copyright 1986-2022 Xilinx, Inc. All Rights Reserved. Copyright 2022-2024 Advanced Micro Devices, Inc. All Rights Reserved.
+--------------------------------------------------------------------------------------------------------------------------------------------------
+| Tool Version      : Vivado v.2024.2 (lin64) Build 5239630 Fri Nov 08 22:34:34 MST 2024
+| Date              : Sat Nov 14 04:25:08 2026
+| Host              : idun-05-34 running 64-bit unknown
+| Command           : report_timing_summary -file timing_impl.rpt
+| Design            : convlut_cnn_m
+| Device            : xcvu440-flga2892
+| Speed File        : -2  PRODUCTION 1.26 12-04-2018
+| Design State      : Routed
+| Temperature Grade : I
+--------------------------------------------------------------------------------------------------------------------------------------------------
+
+Timing Summary Report
+
+------------------------------------------------------------------------------------------------
+| Timer Settings
+| --------------
+------------------------------------------------------------------------------------------------
+
+  Enable Multi Corner Analysis               :  Yes
+  Enable Pessimism Removal                   :  Yes
+  Pessimism Removal Resolution               :  Nearest Common Node
+  Enable Input Delay Default Clock           :  No
+  Enable Preset / Clear Arcs                 :  No
+  Disable Flight Delays                      :  No
+  Ignore I/O Paths                           :  No
+  Timing Early Launch at Borrowing Latches   :  No
+  Borrow Time for Max Delay Exceptions       :  Yes
+  Merge Timing Exceptions                    :  Yes
+  Inter-SLR Compensation                     :  Conservative
+
+  Corner  Analyze    Analyze    
+  Name    Max Paths  Min Paths  
+  ------  ---------  ---------  
+  Slow    Yes        Yes        
+  Fast    Yes        Yes        
+
+
+------------------------------------------------------------------------------------------------
+| Report Methodology
+| ------------------
+------------------------------------------------------------------------------------------------
+
+No report available as report_methodology has not been run prior. Run report_methodology on the current design for the summary of methodology violations.
+
+
+
+check_timing report
+
+Table of Contents
+-----------------
+1. checking no_clock (0)
+2. checking constant_clock (0)
+3. checking pulse_width_clock (0)
+4. checking unconstrained_internal_endpoints (0)
+5. checking no_input_delay (12285)
+6. checking no_output_delay (110)
+7. checking multiple_clock (0)
+8. checking generated_clocks (0)
+9. checking loops (0)
+10. checking partial_input_delay (0)
+11. checking partial_output_delay (0)
+12. checking latch_loops (0)
+
+1. checking no_clock (0)
+------------------------
+ There are 0 register/latch pins with no clock.
+
+
+2. checking constant_clock (0)
+------------------------------
+ There are 0 register/latch pins with constant_clock.
+
+
+3. checking pulse_width_clock (0)
+---------------------------------
+ There are 0 register/latch pins which need pulse_width check
+
+
+4. checking unconstrained_internal_endpoints (0)
+------------------------------------------------
+ There are 0 pins that are not constrained for maximum delay.
+
+ There are 0 pins that are not constrained for maximum delay due to constant clock.
+
+
+5. checking no_input_delay (12285)
+----------------------------------
+ There are 12285 input ports with no input delay specified. (HIGH)
+
+ There are 0 input ports with no input delay but user has a false path constraint.
+
+
+6. checking no_output_delay (110)
+---------------------------------
+ There are 110 ports with no output delay specified. (HIGH)
+
+ There are 0 ports with no output delay but user has a false path constraint
+
+ There are 0 ports with no output delay but with a timing clock defined on it or propagating through it
+
+
+7. checking multiple_clock (0)
+------------------------------
+ There are 0 register/latch pins with multiple clocks.
+
+
+8. checking generated_clocks (0)
+--------------------------------
+ There are 0 generated clocks that are not connected to a clock source.
+
+
+9. checking loops (0)
+---------------------
+ There are 0 combinational loops in the design.
+
+
+10. checking partial_input_delay (0)
+------------------------------------
+ There are 0 input ports with partial input delay specified.
+
+
+11. checking partial_output_delay (0)
+-------------------------------------
+ There are 0 ports with partial output delay specified.
+
+
+12. checking latch_loops (0)
+----------------------------
+ There are 0 combinational latch loops in the design through latch input
+
+
+
+------------------------------------------------------------------------------------------------
+| Design Timing Summary
+| ---------------------
+------------------------------------------------------------------------------------------------
+
+    WNS(ns)      TNS(ns)  TNS Failing Endpoints  TNS Total Endpoints      WHS(ns)      THS(ns)  THS Failing Endpoints  THS Total Endpoints     WPWS(ns)     TPWS(ns)  TPWS Failing Endpoints  TPWS Total Endpoints  
+    -------      -------  ---------------------  -------------------      -------      -------  ---------------------  -------------------     --------     --------  ----------------------  --------------------  
+    -23.039    -2444.271                    110                  110        3.374        0.000                      0                  110        4.475        0.000                       0                 12973  
+
+
+Timing constraints are not met.
+
+
+------------------------------------------------------------------------------------------------
+| Clock Summary
+| -------------
+------------------------------------------------------------------------------------------------
+
+Clock  Waveform(ns)         Period(ns)      Frequency(MHz)
+-----  ------------         ----------      --------------
+clk    {0.000 4.750}        9.500           105.263         
+
+
+------------------------------------------------------------------------------------------------
+| Intra Clock Table
+| -----------------
+------------------------------------------------------------------------------------------------
+
+Clock             WNS(ns)      TNS(ns)  TNS Failing Endpoints  TNS Total Endpoints      WHS(ns)      THS(ns)  THS Failing Endpoints  THS Total Endpoints     WPWS(ns)     TPWS(ns)  TPWS Failing Endpoints  TPWS Total Endpoints  
+-----             -------      -------  ---------------------  -------------------      -------      -------  ---------------------  -------------------     --------     --------  ----------------------  --------------------  
+clk               -23.039    -2444.271                    110                  110        3.374        0.000                      0                  110        4.475        0.000                       0                 12973  
+
+
+------------------------------------------------------------------------------------------------
+| Inter Clock Table
+| -----------------
+------------------------------------------------------------------------------------------------
+
+From Clock    To Clock          WNS(ns)      TNS(ns)  TNS Failing Endpoints  TNS Total Endpoints      WHS(ns)      THS(ns)  THS Failing Endpoints  THS Total Endpoints  
+----------    --------          -------      -------  ---------------------  -------------------      -------      -------  ---------------------  -------------------  
+
+
+------------------------------------------------------------------------------------------------
+| Other Path Groups Table
+| -----------------------
+------------------------------------------------------------------------------------------------
+
+Path Group    From Clock    To Clock          WNS(ns)      TNS(ns)  TNS Failing Endpoints  TNS Total Endpoints      WHS(ns)      THS(ns)  THS Failing Endpoints  THS Total Endpoints  
+----------    ----------    --------          -------      -------  ---------------------  -------------------      -------      -------  ---------------------  -------------------  
+
+
+------------------------------------------------------------------------------------------------
+| Timing Details
+| --------------
+------------------------------------------------------------------------------------------------
+
+
+---------------------------------------------------------------------------------------------------
+From Clock:  clk
+  To Clock:  clk
+
+Setup :          110  Failing Endpoints,  Worst Slack      -23.039ns,  Total Violation    -2444.271ns
+Hold  :            0  Failing Endpoints,  Worst Slack        3.374ns,  Total Violation        0.000ns
+PW    :            0  Failing Endpoints,  Worst Slack        4.475ns,  Total Violation        0.000ns
+---------------------------------------------------------------------------------------------------
+
+
+Max Delay Paths
+--------------------------------------------------------------------------------------
+Slack (VIOLATED) :        -23.039ns  (required time - arrival time)
+  Source:                 layer0_reg/data_out_reg[10267]/C
+                            (rising edge-triggered cell FDRE clocked by clk  {rise@0.000ns fall@4.750ns period=9.500ns})
+  Destination:            out_reg/data_out_reg[64]/D
+                            (rising edge-triggered cell FDRE clocked by clk  {rise@0.000ns fall@4.750ns period=9.500ns})
+  Path Group:             clk
+  Path Type:              Setup (Max at Slow Process Corner)
+  Requirement:            9.500ns  (clk rise@9.500ns - clk rise@0.000ns)
+  Data Path Delay:        32.552ns  (logic 4.375ns (13.440%)  route 28.177ns (86.560%))
+  Logic Levels:           39  (CARRY8=2 LUT3=2 LUT5=3 LUT6=16 MUXF7=8 MUXF8=8)
+  Clock Path Skew:        -0.001ns (DCD - SCD + CPR)
+    Destination Clock Delay (DCD):    0.060ns = ( 9.560 - 9.500 ) 
+    Source Clock Delay      (SCD):    0.061ns
+    Clock Pessimism Removal (CPR):    0.000ns
+  Clock Uncertainty:      0.035ns  ((TSJ^2 + TIJ^2)^1/2 + DJ) / 2 + PE
+    Total System Jitter     (TSJ):    0.071ns
+    Total Input Jitter      (TIJ):    0.000ns
+    Discrete Jitter          (DJ):    0.000ns
+    Phase Error              (PE):    0.000ns
+  Inter-SLR Compensation: 0.009ns  (DCD * PF)
+    Destination Clock Delay (DCD):    0.060ns
+    Prorating Factor         (PF):    0.150
+
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+                         (clock clk rise edge)        0.000     0.000 r  
+                                                      0.000     0.000 r  clk (IN)
+                         net (fo=12972, unset)        0.061     0.061    layer0_reg/clk
+    SLICE_X82Y220        FDRE                                         r  layer0_reg/data_out_reg[10267]/C
+  -------------------------------------------------------------------    -------------------
+    SLICE_X82Y220        FDRE (Prop_EFF_SLICEM_C_Q)
+                                                      0.114     0.175 r  layer0_reg/data_out_reg[10267]/Q
+                         net (fo=16, routed)          1.305     1.480    layer0_inst/layer0_N1_inst_8_3/M0w[3]
+    SLICE_X78Y212        MUXF7 (Prop_F7MUX_CD_SLICEL_S_O)
+                                                      0.071     1.551 r  layer0_inst/layer0_N1_inst_8_3/g0_b0__247_i_4/O
+                         net (fo=1, routed)           0.026     1.577    layer0_inst/layer0_N1_inst_8_3/g0_b0__247_i_4_n_0
+    SLICE_X78Y212        MUXF8 (Prop_F8MUX_BOT_SLICEL_I0_O)
+                                                      0.060     1.637 r  layer0_inst/layer0_N1_inst_8_3/g0_b0__247_i_2/O
+                         net (fo=210, routed)         3.060     4.697    layer0_reg/g0_b0__101_i_5[724]
+    SLICE_X93Y171        LUT6 (Prop_D6LUT_SLICEL_I2_O)
+                                                      0.132     4.829 r  layer0_reg/layer1_N64_inst_9_3/g0_b0__63_i_20/O
+                         net (fo=1, routed)           0.000     4.829    layer0_reg/layer1_N64_inst_9_3/g0_b0__63_i_20_n_0
+    SLICE_X93Y171        MUXF7 (Prop_F7MUX_CD_SLICEL_I0_O)
+                                                      0.058     4.887 r  layer0_reg/layer1_N64_inst_9_3/g0_b0__63_i_18/O
+                         net (fo=1, routed)           0.026     4.913    layer0_reg/layer1_N64_inst_9_3/g0_b0__63_i_18_n_0
+    SLICE_X93Y171        MUXF8 (Prop_F8MUX_BOT_SLICEL_I0_O)
+                                                      0.060     4.973 r  layer0_reg/layer1_N64_inst_9_3/g0_b0__63_i_15/O
+                         net (fo=4, routed)           0.648     5.621    layer2_inst/layer2_N16_inst_9_3/M2[0]
+    SLICE_X92Y172        MUXF7 (Prop_F7MUX_EF_SLICEL_S_O)
+                                                      0.073     5.694 r  layer2_inst/layer2_N16_inst_9_3/g0_b0__63_i_17/O
+                         net (fo=1, routed)           0.026     5.720    layer2_inst/layer2_N16_inst_9_3/g0_b0__63_i_17_n_0
+    SLICE_X92Y172        MUXF8 (Prop_F8MUX_TOP_SLICEL_I1_O)
+                                                      0.064     5.784 r  layer2_inst/layer2_N16_inst_9_3/g0_b0__63_i_11/O
+                         net (fo=4, routed)           0.999     6.783    layer3_inst/layer3_N4_inst_9_3/g3_b0__120__0[0]
+    SLICE_X84Y163        MUXF7 (Prop_F7MUX_AB_SLICEM_S_O)
+                                                      0.094     6.877 r  layer3_inst/layer3_N4_inst_9_3/g0_b0__63_i_7/O
+                         net (fo=1, routed)           0.026     6.903    layer3_inst/layer3_N4_inst_9_3/g0_b0__63_i_7_n_0
+    SLICE_X84Y163        MUXF8 (Prop_F8MUX_BOT_SLICEM_I1_O)
+                                                      0.059     6.962 r  layer3_inst/layer3_N4_inst_9_3/g0_b0__63_i_2/O
+                         net (fo=295, routed)         3.499    10.461    layer0_reg/M4[2340]
+    SLICE_X68Y78         MUXF7 (Prop_F7MUX_CD_SLICEL_S_O)
+                                                      0.071    10.532 f  layer0_reg/layer4_N266_inst_5_1/g0_b0__34_i_11/O
+                         net (fo=1, routed)           0.026    10.558    layer0_reg/layer4_N266_inst_5_1/g0_b0__34_i_11_n_0
+    SLICE_X68Y78         MUXF8 (Prop_F8MUX_BOT_SLICEL_I0_O)
+                                                      0.060    10.618 f  layer0_reg/layer4_N266_inst_5_1/g0_b0__34_i_3/O
+                         net (fo=8, routed)           0.547    11.165    layer0_reg/M5[34130]
+    SLICE_X69Y76         LUT6 (Prop_A6LUT_SLICEM_I2_O)
+                                                      0.190    11.355 r  layer0_reg/g3_b1__34__72/O
+                         net (fo=1, routed)           0.000    11.355    layer5_inst/layer5_N66_inst_5_1/g0_b0__936_i_4_3
+    SLICE_X69Y76         MUXF7 (Prop_F7MUX_AB_SLICEM_I1_O)
+                                                      0.058    11.413 r  layer5_inst/layer5_N66_inst_5_1/g0_b0__936_i_18/O
+                         net (fo=1, routed)           0.026    11.439    layer5_inst/layer5_N66_inst_5_1/g0_b0__936_i_18_n_0
+    SLICE_X69Y76         MUXF8 (Prop_F8MUX_BOT_SLICEM_I1_O)
+                                                      0.059    11.498 r  layer5_inst/layer5_N66_inst_5_1/g0_b0__936_i_4/O
+                         net (fo=8, routed)           0.234    11.732    layer6_inst/M6[5577]
+    SLICE_X70Y76         LUT6 (Prop_G6LUT_SLICEL_I3_O)
+                                                      0.132    11.864 r  layer6_inst/g1_b1__936/O
+                         net (fo=1, routed)           0.000    11.864    layer0_reg/layer6_N16_inst_5_1/g0_b0__38_i_6_1
+    SLICE_X70Y76         MUXF7 (Prop_F7MUX_GH_SLICEL_I1_O)
+                                                      0.058    11.922 r  layer0_reg/layer6_N16_inst_5_1/g0_b0__38_i_20/O
+                         net (fo=1, routed)           0.026    11.948    layer0_reg/layer6_N16_inst_5_1/g0_b0__38_i_20_n_0
+    SLICE_X70Y76         MUXF8 (Prop_F8MUX_TOP_SLICEL_I0_O)
+                                                      0.065    12.013 r  layer0_reg/layer6_N16_inst_5_1/g0_b0__38_i_6/O
+                         net (fo=242, routed)         3.484    15.497    layer0_reg/layer6_N27_inst_7_7/g0_b0__33_i_9_0[2114]
+    SLICE_X188Y147       LUT6 (Prop_H6LUT_SLICEL_I4_O)
+                                                      0.132    15.629 r  layer0_reg/layer7_N505_inst_3_1/g0_b0__122_i_20/O
+                         net (fo=1, routed)           0.268    15.897    layer0_reg/layer7_N505_inst_3_1/g0_b0__122_i_20_n_0
+    SLICE_X188Y147       LUT6 (Prop_G6LUT_SLICEL_I5_O)
+                                                      0.172    16.069 r  layer0_reg/layer7_N505_inst_3_1/g0_b0__122_i_6/O
+                         net (fo=8, routed)           0.243    16.312    layer0_reg/M8[16187]
+    SLICE_X186Y148       LUT6 (Prop_D6LUT_SLICEL_I5_O)
+                                                      0.188    16.500 f  layer0_reg/g0_b0__122__19/O
+                         net (fo=1, routed)           0.000    16.500    layer8_inst/layer8_N126_inst_3_1/i__i_74_0
+    SLICE_X186Y148       MUXF7 (Prop_F7MUX_CD_SLICEL_I0_O)
+                                                      0.058    16.558 f  layer8_inst/layer8_N126_inst_3_1/i__i_125/O
+                         net (fo=1, routed)           0.026    16.584    layer8_inst/layer8_N126_inst_3_1/i__i_125_n_0
+    SLICE_X186Y148       MUXF8 (Prop_F8MUX_BOT_SLICEL_I0_O)
+                                                      0.060    16.644 f  layer8_inst/layer8_N126_inst_3_1/i__i_74/O
+                         net (fo=7, routed)           0.717    17.361    layer0_reg/g3_b1__183_0[1899]
+    SLICE_X185Y158       LUT6 (Prop_G6LUT_SLICEL_I1_O)
+                                                      0.040    17.401 r  layer0_reg/layer9_N31_inst_3_1/i__i_37/O
+                         net (fo=1, routed)           3.172    20.573    layer0_reg/layer9_N31_inst_3_1/i__i_37_n_0
+    SLR Crossing[0->1]   
+    SLICE_X177Y378       LUT5 (Prop_E6LUT_SLICEM_I4_O)
+                                                      0.117    20.690 r  layer0_reg/layer9_N31_inst_3_1/i__i_17/O
+                         net (fo=48, routed)          3.041    23.731    layer0_reg/M10[1019]
+    SLICE_X158Y528       LUT6 (Prop_H6LUT_SLICEL_I0_O)
+                                                      0.172    23.903 r  layer0_reg/layer10_N1263_inst/data_out[40]_i_1422/O
+                         net (fo=1, routed)           0.210    24.113    layer0_reg/layer10_N1263_inst/data_out[40]_i_1422_n_0
+    SLICE_X158Y528       LUT6 (Prop_G6LUT_SLICEL_I5_O)
+                                                      0.189    24.302 r  layer0_reg/layer10_N1263_inst/data_out[40]_i_582/O
+                         net (fo=60, routed)          2.934    27.236    layer11_inst/layer11_N1248_inst/data_out[62]_i_1132_0[0]
+    SLICE_X156Y572       LUT5 (Prop_B6LUT_SLICEL_I0_O)
+                                                      0.116    27.352 r  layer11_inst/layer11_N1248_inst/data_out[62]_i_1688/O
+                         net (fo=2, routed)           0.423    27.775    layer11_inst/layer11_N1248_inst/data_out[62]_i_1688_n_0
+    SLICE_X154Y573       LUT6 (Prop_G6LUT_SLICEL_I1_O)
+                                                      0.071    27.846 r  layer11_inst/layer11_N1248_inst/data_out[62]_i_745/O
+                         net (fo=5, routed)           0.823    28.669    layer0_reg/data_out[106]_i_597_0[2364]
+    SLICE_X145Y581       LUT6 (Prop_H6LUT_SLICEM_I0_O)
+                                                      0.073    28.742 r  layer0_reg/data_out[62]_i_1933/O
+                         net (fo=1, routed)           0.292    29.034    layer0_reg/data_out[62]_i_1933_n_0
+    SLICE_X144Y584       LUT6 (Prop_C6LUT_SLICEL_I0_O)
+                                                      0.130    29.164 r  layer0_reg/data_out[62]_i_948/O
+                         net (fo=2, routed)           0.245    29.409    layer0_reg/data_out[62]_i_948_n_0
+    SLICE_X140Y584       LUT6 (Prop_B6LUT_SLICEL_I5_O)
+                                                      0.173    29.582 r  layer0_reg/data_out[65]_i_312_rewire/O
+                         net (fo=2, routed)           0.205    29.787    layer0_reg/data_out[65]_i_312_n_0
+    SLICE_X139Y584       LUT5 (Prop_G6LUT_SLICEM_I0_O)
+                                                      0.133    29.920 r  layer0_reg/data_out[62]_i_218/O
+                         net (fo=2, routed)           0.374    30.294    layer0_reg/data_out[62]_i_218_n_0
+    SLICE_X138Y585       LUT6 (Prop_E6LUT_SLICEL_I2_O)
+                                                      0.131    30.425 r  layer0_reg/data_out[62]_i_74_rewire/O
+                         net (fo=6, routed)           0.438    30.863    layer0_reg/data_out[62]_i_74_n_0
+    SLICE_X140Y587       LUT3 (Prop_A6LUT_SLICEL_I0_O)
+                                                      0.173    31.036 r  layer0_reg/data_out[62]_i_72/O
+                         net (fo=3, routed)           0.157    31.193    layer0_reg/data_out[62]_i_72_n_0
+    SLICE_X140Y589       LUT6 (Prop_F6LUT_SLICEL_I2_O)
+                                                      0.132    31.325 r  layer0_reg/data_out[65]_i_50/O
+                         net (fo=2, routed)           0.227    31.552    layer0_reg/data_out[65]_i_50_n_0
+    SLICE_X142Y591       LUT6 (Prop_G6LUT_SLICEL_I4_O)
+                                                      0.172    31.724 r  layer0_reg/data_out[62]_i_20/O
+                         net (fo=3, routed)           0.167    31.891    layer0_reg/data_out[62]_i_20_n_0
+    SLICE_X143Y591       LUT3 (Prop_G6LUT_SLICEL_I2_O)
+                                                      0.189    32.080 r  layer0_reg/data_out[62]_i_2/O
+                         net (fo=1, routed)           0.189    32.269    layer0_reg/data_out[62]_i_2_n_0
+    SLICE_X144Y591       CARRY8 (Prop_CARRY8_SLICEL_DI[7]_CO[7])
+                                                      0.143    32.412 r  layer0_reg/data_out_reg[62]_i_1/CO[7]
+                         net (fo=1, routed)           0.027    32.439    layer0_reg/data_out_reg[62]_i_1_n_0
+    SLICE_X144Y592       CARRY8 (Prop_CARRY8_SLICEL_CI_O[1])
+                                                      0.133    32.572 r  layer0_reg/data_out_reg[65]_i_1/O[1]
+                         net (fo=1, routed)           0.041    32.613    out_reg/M1[64]
+    SLICE_X144Y592       FDRE                                         r  out_reg/data_out_reg[64]/D
+  -------------------------------------------------------------------    -------------------
+
+                         (clock clk rise edge)        9.500     9.500 r  
+                                                      0.000     9.500 r  clk (IN)
+                         net (fo=12972, unset)        0.060     9.560    out_reg/clk
+    SLICE_X144Y592       FDRE                                         r  out_reg/data_out_reg[64]/C
+                         clock pessimism              0.000     9.560    
+                         inter-SLR compensation      -0.009     9.551    
+                         clock uncertainty           -0.035     9.516    
+    SLICE_X144Y592       FDRE (Setup_BFF_SLICEL_C_D)
+                                                      0.058     9.574    out_reg/data_out_reg[64]
+  -------------------------------------------------------------------
+                         required time                          9.574    
+                         arrival time                         -32.613    
+  -------------------------------------------------------------------
+                         slack                                -23.039    
+
+
+
+
+
+Min Delay Paths
+--------------------------------------------------------------------------------------
+Slack (MET) :             3.374ns  (arrival time - required time)
+  Source:                 layer0_reg/data_out_reg[4151]/C
+                            (rising edge-triggered cell FDRE clocked by clk  {rise@0.000ns fall@4.750ns period=9.500ns})
+  Destination:            out_reg/data_out_reg[44]/D
+                            (rising edge-triggered cell FDRE clocked by clk  {rise@0.000ns fall@4.750ns period=9.500ns})
+  Path Group:             clk
+  Path Type:              Hold (Min at Fast Process Corner)
+  Requirement:            0.000ns  (clk rise@0.000ns - clk rise@0.000ns)
+  Data Path Delay:        3.435ns  (logic 0.883ns (25.706%)  route 2.552ns (74.294%))
+  Logic Levels:           30  (CARRY8=1 LUT3=2 LUT4=1 LUT5=2 LUT6=6 MUXF7=8 MUXF8=10)
+  Clock Path Skew:        0.005ns (DCD - SCD - CPR)
+    Destination Clock Delay (DCD):    0.034ns
+    Source Clock Delay      (SCD):    0.029ns
+    Clock Pessimism Removal (CPR):    -0.000ns
+
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+                         (clock clk rise edge)        0.000     0.000 r  
+                                                      0.000     0.000 r  clk (IN)
+                         net (fo=12972, unset)        0.029     0.029    layer0_reg/clk
+    SLICE_X105Y469       FDRE                                         r  layer0_reg/data_out_reg[4151]/C
+  -------------------------------------------------------------------    -------------------
+    SLICE_X105Y469       FDRE (Prop_EFF_SLICEL_C_Q)
+                                                      0.049     0.078 f  layer0_reg/data_out_reg[4151]/Q
+                         net (fo=15, routed)          0.108     0.186    layer0_inst/layer0_N26_inst_0_6/M0w[7]
+    SLICE_X106Y470       LUT3 (Prop_A6LUT_SLICEL_I0_O)
+                                                      0.030     0.216 r  layer0_inst/layer0_N26_inst_0_6/g0_b0_i_2/O
+                         net (fo=84, routed)          0.072     0.288    layer1_inst/M1w[13094]
+    SLICE_X106Y471       LUT4 (Prop_A6LUT_SLICEL_I1_O)
+                                                      0.015     0.303 r  layer1_inst/g3_b1__50__0/O
+                         net (fo=1, routed)           0.000     0.303    layer0_reg/layer1_N45_inst_0_7/g0_b0__168_i_4_11
+    SLICE_X106Y471       MUXF7 (Prop_F7MUX_AB_SLICEL_I1_O)
+                                                      0.023     0.326 r  layer0_reg/layer1_N45_inst_0_7/g0_b0__168_i_10/O
+                         net (fo=1, routed)           0.000     0.326    layer0_reg/layer1_N45_inst_0_7/g0_b0__168_i_10_n_0
+    SLICE_X106Y471       MUXF8 (Prop_F8MUX_BOT_SLICEL_I1_O)
+                                                      0.027     0.353 r  layer0_reg/layer1_N45_inst_0_7/g0_b0__168_i_4/O
+                         net (fo=8, routed)           0.096     0.449    layer0_reg/M2[23055]
+    SLICE_X106Y472       LUT5 (Prop_A6LUT_SLICEL_I4_O)
+                                                      0.030     0.479 f  layer0_reg/g3_b0__169__9/O
+                         net (fo=1, routed)           0.000     0.479    layer2_inst/layer2_N11_inst_0_7/g0_b0__252_i_1_3
+    SLICE_X106Y472       MUXF7 (Prop_F7MUX_AB_SLICEL_I1_O)
+                                                      0.023     0.502 f  layer2_inst/layer2_N11_inst_0_7/g0_b0__252_i_8/O
+                         net (fo=1, routed)           0.000     0.502    layer2_inst/layer2_N11_inst_0_7/g0_b0__252_i_8_n_0
+    SLICE_X106Y472       MUXF8 (Prop_F8MUX_BOT_SLICEL_I1_O)
+                                                      0.027     0.529 f  layer2_inst/layer2_N11_inst_0_7/g0_b0__252_i_1/O
+                         net (fo=8, routed)           0.100     0.629    layer0_reg/g0_b0__92_i_7[340]
+    SLICE_X106Y473       LUT6 (Prop_A6LUT_SLICEL_I0_O)
+                                                      0.015     0.644 r  layer0_reg/g3_b1__253__4/O
+                         net (fo=1, routed)           0.000     0.644    layer3_inst/layer3_N2_inst_0_7/g0_b0__4_i_6_3
+    SLICE_X106Y473       MUXF7 (Prop_F7MUX_AB_SLICEL_I1_O)
+                                                      0.023     0.667 r  layer3_inst/layer3_N2_inst_0_7/g0_b0__4_i_21/O
+                         net (fo=1, routed)           0.000     0.667    layer3_inst/layer3_N2_inst_0_7/g0_b0__4_i_21_n_0
+    SLICE_X106Y473       MUXF8 (Prop_F8MUX_BOT_SLICEL_I1_O)
+                                                      0.027     0.694 r  layer3_inst/layer3_N2_inst_0_7/g0_b0__4_i_6/O
+                         net (fo=104, routed)         0.314     1.008    layer4_inst/layer4_N1_inst_0_4/M4[1]
+    SLICE_X107Y486       MUXF8 (Prop_F8MUX_BOT_SLICEM_S_O)
+                                                      0.034     1.042 r  layer4_inst/layer4_N1_inst_0_4/g0_b0__1_i_4/O
+                         net (fo=8, routed)           0.101     1.143    layer0_reg/g0_b0__1598_i_11[5]
+    SLICE_X109Y486       LUT6 (Prop_E6LUT_SLICEL_I5_O)
+                                                      0.045     1.188 r  layer0_reg/g3_b1__1__64/O
+                         net (fo=1, routed)           0.000     1.188    layer5_inst/layer5_N0_inst_0_4/g2_b1__218_i_3_3
+    SLICE_X109Y486       MUXF7 (Prop_F7MUX_EF_SLICEL_I1_O)
+                                                      0.024     1.212 r  layer5_inst/layer5_N0_inst_0_4/g2_b1__218_i_9/O
+                         net (fo=1, routed)           0.000     1.212    layer5_inst/layer5_N0_inst_0_4/g2_b1__218_i_9_n_0
+    SLICE_X109Y486       MUXF8 (Prop_F8MUX_TOP_SLICEL_I1_O)
+                                                      0.029     1.241 r  layer5_inst/layer5_N0_inst_0_4/g2_b1__218_i_3/O
+                         net (fo=2, routed)           0.211     1.452    layer0_reg/g0_b0__23_i_26_0[9]
+    SLICE_X110Y485       MUXF8 (Prop_F8MUX_BOT_SLICEL_S_O)
+                                                      0.030     1.482 f  layer0_reg/layer6_N0_inst_0_4/g2_b1__218_i_1/O
+                         net (fo=51, routed)          0.254     1.736    layer7_inst/g3_b1__24__59[9]
+    SLICE_X111Y503       LUT3 (Prop_G6LUT_SLICEL_I2_O)
+                                                      0.045     1.781 r  layer7_inst/g0_b1__364/O
+                         net (fo=8, routed)           0.046     1.827    layer0_reg/g0_b0__663_i_6_15[3422]
+    SLICE_X111Y503       LUT6 (Prop_C6LUT_SLICEL_I3_O)
+                                                      0.052     1.879 r  layer0_reg/g1_b0__317__5/O
+                         net (fo=1, routed)           0.000     1.879    layer8_inst/layer8_N120_inst_0_2/g0_b0__24_i_32_3
+    SLICE_X111Y503       MUXF7 (Prop_F7MUX_CD_SLICEL_I1_O)
+                                                      0.023     1.902 r  layer8_inst/layer8_N120_inst_0_2/g0_b0__24_i_45/O
+                         net (fo=1, routed)           0.000     1.902    layer8_inst/layer8_N120_inst_0_2/g0_b0__24_i_45_n_0
+    SLICE_X111Y503       MUXF8 (Prop_F8MUX_BOT_SLICEL_I0_O)
+                                                      0.027     1.929 r  layer8_inst/layer8_N120_inst_0_2/g0_b0__24_i_32/O
+                         net (fo=4, routed)           0.171     2.100    layer0_reg/g3_b1__183_0[1781]
+    SLICE_X111Y509       MUXF7 (Prop_F7MUX_AB_SLICEL_S_O)
+                                                      0.021     2.121 r  layer0_reg/layer9_N30_inst_0_2/g0_b0__24_i_19/O
+                         net (fo=1, routed)           0.000     2.121    layer0_reg/layer9_N30_inst_0_2/g0_b0__24_i_19_n_0
+    SLICE_X111Y509       MUXF8 (Prop_F8MUX_BOT_SLICEL_I1_O)
+                                                      0.027     2.148 r  layer0_reg/layer9_N30_inst_0_2/g0_b0__24_i_5/O
+                         net (fo=45, routed)          0.298     2.446    layer0_reg/layer9_N55_inst_3_3/g0_b0__75_i_11_0[434]
+    SLICE_X122Y512       LUT6 (Prop_B6LUT_SLICEL_I5_O)
+                                                      0.015     2.461 r  layer0_reg/layer10_N1430_inst/data_out[62]_i_3306/O
+                         net (fo=1, routed)           0.000     2.461    layer0_reg/layer10_N1430_inst/data_out[62]_i_3306_n_0
+    SLICE_X122Y512       MUXF7 (Prop_F7MUX_AB_SLICEL_I0_O)
+                                                      0.023     2.484 r  layer0_reg/layer10_N1430_inst/data_out_reg[62]_i_2285/O
+                         net (fo=1, routed)           0.000     2.484    layer0_reg/layer10_N1430_inst/data_out_reg[62]_i_2285_n_0
+    SLICE_X122Y512       MUXF8 (Prop_F8MUX_BOT_SLICEL_I1_O)
+                                                      0.027     2.511 r  layer0_reg/layer10_N1430_inst/data_out_reg[62]_i_1206/O
+                         net (fo=38, routed)          0.473     2.984    layer11_inst/layer11_N1044_inst/data_out[54]_i_654_0[4]
+    SLICE_X116Y549       LUT6 (Prop_C6LUT_SLICEL_I5_O)
+                                                      0.015     2.999 r  layer11_inst/layer11_N1044_inst/data_out[51]_i_1448/O
+                         net (fo=1, routed)           0.000     2.999    layer11_inst/layer11_N1044_inst/data_out[51]_i_1448_n_0
+    SLICE_X116Y549       MUXF7 (Prop_F7MUX_CD_SLICEL_I1_O)
+                                                      0.023     3.022 r  layer11_inst/layer11_N1044_inst/data_out_reg[51]_i_578/O
+                         net (fo=1, routed)           0.000     3.022    layer11_inst/layer11_N1044_inst/data_out_reg[51]_i_578_n_0
+    SLICE_X116Y549       MUXF8 (Prop_F8MUX_BOT_SLICEL_I0_O)
+                                                      0.027     3.049 r  layer11_inst/layer11_N1044_inst/data_out_reg[51]_i_207/O
+                         net (fo=5, routed)           0.134     3.183    layer0_reg/data_out[106]_i_597_0[1936]
+    SLICE_X114Y550       LUT5 (Prop_F6LUT_SLICEL_I1_O)
+                                                      0.045     3.228 r  layer0_reg/data_out[51]_i_66/O
+                         net (fo=1, routed)           0.163     3.391    layer0_reg/data_out[51]_i_66_n_0
+    SLICE_X108Y551       LUT6 (Prop_A6LUT_SLICEL_I4_O)
+                                                      0.030     3.421 r  layer0_reg/data_out[51]_i_17/O
+                         net (fo=1, routed)           0.001     3.422    layer0_reg/data_out[51]_i_17_n_0
+    SLICE_X108Y551       CARRY8 (Prop_CARRY8_SLICEL_S[0]_O[0])
+                                                      0.032     3.454 r  layer0_reg/data_out_reg[51]_i_1/O[0]
+                         net (fo=1, routed)           0.010     3.464    out_reg/M1[44]
+    SLICE_X108Y551       FDRE                                         r  out_reg/data_out_reg[44]/D
+  -------------------------------------------------------------------    -------------------
+
+                         (clock clk rise edge)        0.000     0.000 r  
+                                                      0.000     0.000 r  clk (IN)
+                         net (fo=12972, unset)        0.034     0.034    out_reg/clk
+    SLICE_X108Y551       FDRE                                         r  out_reg/data_out_reg[44]/C
+                         clock pessimism              0.000     0.034    
+    SLICE_X108Y551       FDRE (Hold_AFF_SLICEL_C_D)
+                                                      0.056     0.090    out_reg/data_out_reg[44]
+  -------------------------------------------------------------------
+                         required time                         -0.090    
+                         arrival time                           3.464    
+  -------------------------------------------------------------------
+                         slack                                  3.374    
+
+
+
+
+
+Pulse Width Checks
+--------------------------------------------------------------------------------------
+Clock Name:         clk
+Waveform(ns):       { 0.000 4.750 }
+Period(ns):         9.500
+Sources:            { clk }
+
+Check Type        Corner  Lib Pin  Reference Pin  Required(ns)  Actual(ns)  Slack(ns)  Location      Pin
+Min Period        n/a     FDRE/C   n/a            0.550         9.500       8.950      SLICE_X3Y509  layer0_reg/data_out_reg[0]/C
+Low Pulse Width   Slow    FDRE/C   n/a            0.275         4.750       4.475      SLICE_X3Y509  layer0_reg/data_out_reg[0]/C
+High Pulse Width  Slow    FDRE/C   n/a            0.275         4.750       4.475      SLICE_X3Y509  layer0_reg/data_out_reg[0]/C
+
+
+
