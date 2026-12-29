@@ -1,0 +1,7 @@
+{
+  "arch": "CNN-Iso",
+  "best_val_acc": 72.3,
+  "neq_test_acc": 71.3,
+  "lut_test_acc": 71.31,
+  "theoretical_6luts": 16537600
+}

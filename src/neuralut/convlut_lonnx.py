@@ -363,7 +363,7 @@ def export_convlut_lonnx(
         tensor_datatypes[out_name] = DataType[f"UINT{out_bits}"]
         curr_tensor = out_name
 
-    # 3. GroupSum head
+    # 3. GroupSum head (supports both 2D FC tail [1, C*G] and 4D spatial conv head [1, H, W, C*G])
     assert curr_c % num_classes == 0, f"Final features ({curr_c}) must be divisible by num_classes ({num_classes})"
     group_size = curr_c // num_classes
     tau = float(model.group_sum.tau)
@@ -377,24 +377,48 @@ def export_convlut_lonnx(
             name="GroupSumCastFloat",
         )
     )
-    value_infos.append(helper.make_tensor_value_info("groupsum_float", TensorProto.FLOAT, [batch_size, curr_c]))
-
-    initializers.append(
-        helper.make_tensor("groupsum_shape", TensorProto.INT64, [3], [batch_size, num_classes, group_size])
-    )
-    nodes.append(
-        helper.make_node(
-            "Reshape",
-            inputs=["groupsum_float", "groupsum_shape"],
-            outputs=["groupsum_grouped"],
-            name="GroupSumReshape",
+    if is_2d:
+        spatial_n = curr_h * curr_w
+        value_infos.append(
+            helper.make_tensor_value_info("groupsum_float", TensorProto.FLOAT, [batch_size, curr_h, curr_w, curr_c])
         )
-    )
-    value_infos.append(
-        helper.make_tensor_value_info("groupsum_grouped", TensorProto.FLOAT, [batch_size, num_classes, group_size])
-    )
+        initializers.append(
+            helper.make_tensor(
+                "groupsum_shape", TensorProto.INT64, [4], [batch_size, spatial_n, num_classes, group_size]
+            )
+        )
+        nodes.append(
+            helper.make_node(
+                "Reshape",
+                inputs=["groupsum_float", "groupsum_shape"],
+                outputs=["groupsum_grouped"],
+                name="GroupSumReshape",
+            )
+        )
+        value_infos.append(
+            helper.make_tensor_value_info(
+                "groupsum_grouped", TensorProto.FLOAT, [batch_size, spatial_n, num_classes, group_size]
+            )
+        )
+        initializers.append(helper.make_tensor("groupsum_axes", TensorProto.INT64, [2], [1, 3]))
+    else:
+        value_infos.append(helper.make_tensor_value_info("groupsum_float", TensorProto.FLOAT, [batch_size, curr_c]))
+        initializers.append(
+            helper.make_tensor("groupsum_shape", TensorProto.INT64, [3], [batch_size, num_classes, group_size])
+        )
+        nodes.append(
+            helper.make_node(
+                "Reshape",
+                inputs=["groupsum_float", "groupsum_shape"],
+                outputs=["groupsum_grouped"],
+                name="GroupSumReshape",
+            )
+        )
+        value_infos.append(
+            helper.make_tensor_value_info("groupsum_grouped", TensorProto.FLOAT, [batch_size, num_classes, group_size])
+        )
+        initializers.append(helper.make_tensor("groupsum_axes", TensorProto.INT64, [1], [-1]))
 
-    initializers.append(helper.make_tensor("groupsum_axes", TensorProto.INT64, [1], [-1]))
     sum_out = "groupsum_sum" if tau != 1.0 else "global_out"
     nodes.append(
         helper.make_node(

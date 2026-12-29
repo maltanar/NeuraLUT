@@ -525,6 +525,12 @@ class GroupSum(nn.Module):
         self.tau = tau
 
     def forward(self, x: Tensor) -> Tensor:
+        if x.dim() == 4:
+            B, C_out, H, W = x.shape
+            assert C_out % self.num_classes == 0, (
+                f"Output channels ({C_out}) must be divisible by num_classes ({self.num_classes})"
+            )
+            return x.view(B, self.num_classes, C_out // self.num_classes, H, W).sum(dim=(2, 3, 4)) / self.tau
         B, N = x.shape
         assert N % self.num_classes == 0, f"Output neurons ({N}) must be divisible by num_classes ({self.num_classes})"
         return x.view(B, self.num_classes, N // self.num_classes).sum(dim=-1) / self.tau

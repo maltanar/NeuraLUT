@@ -1,0 +1,7 @@
+{
+  "arch": "CNN-Fold",
+  "best_val_acc": 72.77,
+  "neq_test_acc": 71.79,
+  "lut_test_acc": 71.89,
+  "theoretical_6luts": 1792000
+}

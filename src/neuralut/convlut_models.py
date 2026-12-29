@@ -218,6 +218,137 @@ CONVLUT_CONFIGS: Dict[str, dict] = {
         "pool_neurons": 3840,
         "fc_layers": [3840],
     },
+    # -----------------------------------------------------------------------
+    # M2.4 Co-Designed Pixel-Streaming ConvLUT Variants (Foldable Spatial Head)
+    # -----------------------------------------------------------------------
+    "CNN-Fold": {
+        "dataset": "cifar10",
+        "in_channels": 3,
+        "input_shape": (3, 32, 32),
+        "num_classes": 10,
+        "input_bitwidth": 4,
+        "hidden_bitwidth": 2,
+        "output_bitwidth": 3,
+        "input_fanin": 2,
+        "conv_fanin": 4,
+        "fc_fanin": 4,
+        "width_n": 16,
+        "head_type": "spatial_groupsum",
+        # Pad=0 stem (II=1024), keep Stage 3 at 8x8 (64px) for 4x higher duty cycle & RF=26x26,
+        # replace non-weight-shared Pool+FC tail with 1x1 conv head (10x8=80 ch -> 512 votes/class).
+        "conv_layers": [
+            ("standard",  48,  2, 2, 0),  # 32x32 -> 16x16 (256)
+            ("standard",  256, 3, 1, 1),  # 16x16 (256)
+            ("tree_pw",   64,  1, 1, 0),  # 16x16 (256)
+            ("tree_pw",   16,  1, 1, 0),  # 16x16 (256)
+            ("standard",  384, 3, 2, 1),  # 16x16 -> 8x8 (64)
+            ("tree_pw",   96,  1, 1, 0),  # 8x8 (64)
+            ("tree_pw",   24,  1, 1, 0),  # 8x8 (64)
+            ("standard",  256, 3, 1, 1),  # 8x8 (64)
+            ("tree_pw",   64,  1, 1, 0),  # 8x8 (64)
+            ("standard",  256, 3, 1, 1),  # 8x8 (64)
+            ("tree_pw",   64,  1, 1, 0),  # 8x8 (64)
+            ("pointwise", 80,  1, 1, 0),  # 8x8 (64), 10 classes x 8 groups -> 512 votes/class
+        ],
+        "final_spatial": 64,
+        "pool_neurons": None,
+        "fc_layers": [],
+    },
+    "DS-CNN-Fold-KWS": {
+        "dataset": "kws",
+        "in_channels": 1,
+        "input_shape": (1, 49, 10),
+        "num_classes": 12,
+        "input_bitwidth": 4,
+        "hidden_bitwidth": 2,
+        "output_bitwidth": 4,
+        "input_fanin": 2,
+        "conv_fanin": 4,
+        "fc_fanin": 4,
+        "width_n": 16,
+        "head_type": "spatial_groupsum",
+        # Compact (10, 4) pad=(0, 0) stem eliminates 30 rows of zero-padding (II: 790 -> 490, 1.61x FPS)
+        # and shrinks SWG_0 line buffer 4x; 1x1 conv head (12x8=96 ch -> 160 votes/class).
+        "conv_layers": [
+            ("standard",  64,  (10, 4), (2, 1), (0, 0)),  # (49, 10) -> (20, 7) = 140
+            ("depthwise", 64,  (3, 3),  (1, 1), (1, 1)),  # (20, 7) = 140
+            ("pointwise", 128, (1, 1),  (1, 1), (0, 0)),  # (20, 7) = 140
+            ("depthwise", 128, (3, 3),  (2, 2), (1, 1)),  # (20, 7) -> (10, 4) = 40
+            ("pointwise", 256, (1, 1),  (1, 1), (0, 0)),  # (10, 4) = 40
+            ("depthwise", 256, (3, 3),  (2, 1), (1, 1)),  # (10, 4) -> (5, 4) = 20
+            ("pointwise", 256, (1, 1),  (1, 1), (0, 0)),  # (5, 4) = 20
+            ("pointwise", 96,  (1, 1),  (1, 1), (0, 0)),  # (5, 4) = 20, 12 classes x 8 groups -> 160 votes/class
+        ],
+        "final_spatial": 20,
+        "pool_neurons": None,
+        "fc_layers": [],
+    },
+    "DS-CNN-Fold-VWW": {
+        "dataset": "vww",
+        "in_channels": 3,
+        "input_shape": (3, 96, 96),
+        "num_classes": 2,
+        "input_bitwidth": 4,
+        "hidden_bitwidth": 2,
+        "output_bitwidth": 3,
+        "input_fanin": 2,
+        "conv_fanin": 4,
+        "fc_fanin": 4,
+        "width_n": 16,
+        "head_type": "spatial_groupsum",
+        # Pad=0 stem (II: 9604 -> 9216), richer early/mid conv capacity (24/48/64/128) at X=8,
+        # 1x1 conv head (2x16=32 ch -> 576 votes/class, DWC_1 shrunk ~100x).
+        "conv_layers": [
+            ("standard",  24,  2, 2, 0),  # 96x96 -> 48x48 (2304)
+            ("depthwise", 24,  3, 1, 1),  # 48x48 (2304)
+            ("pointwise", 48,  1, 1, 0),  # 48x48 (2304)
+            ("depthwise", 48,  3, 2, 1),  # 48x48 -> 24x24 (576)
+            ("pointwise", 64,  1, 1, 0),  # 24x24 (576)
+            ("depthwise", 64,  3, 2, 1),  # 24x24 -> 12x12 (144)
+            ("depthwise", 64,  3, 1, 1),  # 12x12 (144)
+            ("pointwise", 128, 1, 1, 0),  # 12x12 (144)
+            ("depthwise", 128, 3, 2, 1),  # 12x12 -> 6x6 (36)
+            ("pointwise", 128, 1, 1, 0),  # 6x6 (36)
+            ("pointwise", 32,  1, 1, 0),  # 6x6 (36), 2 classes x 16 groups -> 576 votes/class
+        ],
+        "final_spatial": 36,
+        "pool_neurons": None,
+        "fc_layers": [],
+    },
+    "CNN-Iso": {
+        "dataset": "cifar10",
+        "in_channels": 3,
+        "input_shape": (3, 32, 32),
+        "num_classes": 10,
+        "input_bitwidth": 4,
+        "hidden_bitwidth": 2,
+        "output_bitwidth": 3,
+        "input_fanin": 2,
+        "conv_fanin": 4,
+        "fc_fanin": 4,
+        "width_n": 16,
+        "head_type": "spatial_groupsum",
+        # Isotropic constant-resolution (32x32 everywhere, stride=1) for ~88.6% compute utilization
+        # at P=1 (1024/1156 on every layer), G=1 spatial GroupSum head (1024 votes/class, 0 DWC).
+        "conv_layers": [
+            ("standard",  64,  3, 1, 1),  # 32x32 (1024), RF=3
+            ("tree_pw",   16,  1, 1, 0),  # 32x32
+            ("standard",  192, 3, 1, 1),  # 32x32, RF=5
+            ("tree_pw",   48,  1, 1, 0),  # 32x32
+            ("standard",  256, 3, 1, 1),  # 32x32, RF=7
+            ("tree_pw",   64,  1, 1, 0),  # 32x32
+            ("standard",  256, 3, 1, 1),  # 32x32, RF=9
+            ("tree_pw",   64,  1, 1, 0),  # 32x32
+            ("standard",  256, 3, 1, 1),  # 32x32, RF=11
+            ("tree_pw",   64,  1, 1, 0),  # 32x32
+            ("standard",  256, 3, 1, 1),  # 32x32, RF=13
+            ("tree_pw",   64,  1, 1, 0),  # 32x32
+            ("pointwise", 10,  1, 1, 0),  # 32x32, 10 classes x 1 group -> 1024 votes/class, 0 DWC
+        ],
+        "final_spatial": 1024,
+        "pool_neurons": None,
+        "fc_layers": [],
+    },
 }
 
 
@@ -247,14 +378,16 @@ class ConvLUTModel(nn.Module):
         prev_quant = make_input_quant(in_ch, b_in, is_2d=True)
 
         conv_specs = cfg["conv_layers"]
+        is_spatial_head = cfg.get("head_type", "fc") == "spatial_groupsum"
         for idx, (c_type, out_ch, k_size, stride, pad) in enumerate(conv_specs):
             # Determine if the next layer is a fixed LUT-tree support layer
             next_is_tree = (idx + 1 < len(conv_specs)) and (conv_specs[idx + 1][0] == "tree_pw")
+            is_last_spatial_head = is_spatial_head and (idx == len(conv_specs) - 1)
             out_quant = make_hidden_quant(
                 out_ch,
-                b_h,
+                b_out if is_last_spatial_head else b_h,
                 is_support=next_is_tree,
-                is_output=False,
+                is_output=is_last_spatial_head,
                 is_2d=True,
             )
             fan_in = f_in if idx == 0 else f_conv
@@ -276,26 +409,28 @@ class ConvLUTModel(nn.Module):
             prev_quant = out_quant
             in_ch = out_ch
 
-        # Channel-Partitioned LUT Spatial Pooling Layer
-        pool_out = cfg["pool_neurons"]
-        pool_quant = make_hidden_quant(pool_out, b_h, is_support=False, is_output=False, is_2d=False)
-        pool_layer = ChannelPartitionedPoolingNeq(
-            in_channels=in_ch,
-            spatial_size=cfg["final_spatial"],
-            out_features=pool_out,
-            input_quant=prev_quant,
-            output_quant=pool_quant,
-            fan_in=f_fc,
-            width_n=wn,
-            apply_input_quant=False,
-            apply_output_quant=True,
-        )
-        layers.append(pool_layer)
-        prev_quant = pool_quant
-        in_feat = pool_out
+        # Optional Channel-Partitioned LUT Spatial Pooling Layer
+        pool_out = cfg.get("pool_neurons")
+        in_feat = in_ch
+        if pool_out is not None:
+            pool_quant = make_hidden_quant(pool_out, b_h, is_support=False, is_output=False, is_2d=False)
+            pool_layer = ChannelPartitionedPoolingNeq(
+                in_channels=in_ch,
+                spatial_size=cfg["final_spatial"],
+                out_features=pool_out,
+                input_quant=prev_quant,
+                output_quant=pool_quant,
+                fan_in=f_fc,
+                width_n=wn,
+                apply_input_quant=False,
+                apply_output_quant=True,
+            )
+            layers.append(pool_layer)
+            prev_quant = pool_quant
+            in_feat = pool_out
 
-        # Fully Connected L-LUT layer(s)
-        fc_specs = cfg["fc_layers"]
+        # Optional Fully Connected L-LUT layer(s)
+        fc_specs = cfg.get("fc_layers", [])
         for fc_idx, fc_out in enumerate(fc_specs):
             is_last_fc = fc_idx == len(fc_specs) - 1
             fc_quant = make_hidden_quant(
@@ -409,6 +544,7 @@ class ConvLUTModel(nn.Module):
         # Trace spatial shapes
         h, w = self.cfg["input_shape"][1], self.cfg["input_shape"][2]
         for idx, layer in enumerate(self.neq_layers):
+            is_last = idx == len(self.neq_layers) - 1
             if isinstance(layer, SparseConv2dNeq):
                 kh, kw = layer.kernel_size
                 sh, sw = layer.stride
@@ -417,10 +553,9 @@ class ConvLUTModel(nn.Module):
                 w = (w + 2 * pw - kw) // sw + 1
                 unroll = h * w
                 x_bits = (b_in if idx == 0 else b_h) * layer.fan_in
-                y_bits = b_h
+                y_bits = b_out if is_last else b_h
                 total_6luts += unroll * layer.out_features * luts_for_xy(x_bits, y_bits)
             else:
-                is_last = idx == len(self.neq_layers) - 1
                 x_bits = b_h * layer.fan_in
                 y_bits = b_out if is_last else b_h
                 total_6luts += layer.out_features * luts_for_xy(x_bits, y_bits)

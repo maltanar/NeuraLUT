@@ -1,0 +1,7 @@
+{
+  "arch": "DS-CNN-Fold-KWS",
+  "best_val_acc": 91.25085440874915,
+  "neq_test_acc": 90.42166000887705,
+  "lut_test_acc": 90.40390590324013,
+  "theoretical_6luts": 652800
+}
